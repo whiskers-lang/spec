@@ -1,5 +1,6 @@
 overview: |
   A :alias suffix on a section opening tag binds the pushed scope to a name.
+  The alias must follow all arguments and be the final part of the opening tag.
   Inside the section, alias.key resolves against the aliased value. Aliases
   survive nesting — they are visible anywhere within the section they were
   declared, including deeply nested sub-sections.
@@ -11,6 +12,21 @@ overview: |
   object regardless of nesting depth. It cannot be reassigned.
 
 tests:
+  - name: "Alias before arguments is invalid"
+    desc: "An alias cannot precede arguments, even when the key is absent."
+    template: '{{#missing :result "value"}}{{/missing}}'
+    throws: true
+
+  - name: "Arguments after a trailing alias are invalid"
+    desc: "The alias must follow every argument, including with custom delimiters."
+    template: "{{=<% %>=}}<%#missing 42 :result *value%><%/missing%>"
+    throws: true
+
+  - name: "Multiple alias declarations are invalid"
+    desc: "A section can declare only one trailing alias."
+    template: "{{#missing :first :second}}{{/missing}}"
+    throws: true
+
   - name: "Basic alias"
     desc: An alias provides a named handle to the pushed object.
     data: {user: {name: Alice}}
