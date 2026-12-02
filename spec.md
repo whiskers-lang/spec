@@ -38,7 +38,7 @@ tag_inner      ← '/' _ keypath                    (* section close *)
                / '>' _ '*' _ keypath             (* dynamic partial *)
                / '>' _ keypath                    (* partial *)
                / '=' _ DELIM _ DELIM _ '='       (* set delimiter *)
-               / opener _ keypath (_ ':' _ IDENT)? (_ argument)*   (* section open *)
+               / opener _ keypath (_ argument)* (_ ':' _ IDENT)?   (* section open *)
                / keypath (_ argument)*            (* variable *)
 
 opener         ← '#'              (* truthy *)
@@ -131,7 +131,7 @@ Inside a parent tag, `{{$ block}}override{{/block}}` replaces the named block in
 
 ### Named scopes
 
-A `:alias` suffix on a section opening tag binds the scope name for the duration of that block. Alias names must not shadow `@` metadata names.
+A `:alias` suffix on a section opening tag binds the scope name for the duration of that block. The alias must follow all arguments, immediately before the closing delimiter (with optional whitespace): `{{#choose "World" :selection}}`. Arguments after an alias, such as `{{#choose :selection "World"}}`, are parse errors. Sections without arguments keep the same form: `{{#items :item}}`. Alias names must not shadow `@` metadata names.
 
 When the named section iterates an array, its iteration metadata is available as `@alias.index`, `@alias.number`, `@alias.first`, `@alias.last`, and `@alias.length`. Qualified metadata is absent when the alias is inactive or its section does not iterate an array.
 

@@ -215,15 +215,21 @@ tests:
     desc: "Returned arrays iterate with normal aliases, metadata, and parent lookup."
     data: {title: Parent, items: [{name: one}, {name: two}]}
     lambdas: {value: value-arg}
-    template: "{{#value :item *items}}{{item.name}}:{{@item.index}}/{{@number}}/{{@length}}:{{title}};{{/value}}"
+    template: "{{#value *items :item}}{{item.name}}:{{@item.index}}/{{@number}}/{{@length}}:{{title}};{{/value}}"
     expected: "one:0/1/2:Parent;two:1/2/2:Parent;"
 
   - name: "Value lambda section - dictionary context"
     desc: "A returned dictionary renders once, binding the alias and preserving parent lookup."
     data: {title: Parent, item: {name: Child}}
     lambdas: {value: value-arg}
-    template: "{{#value :result *item}}{{result.name}}/{{name}}/{{title}}{{/value}}"
+    template: "{{#value *item :result}}{{result.name}}/{{name}}/{{title}}{{/value}}"
     expected: "Child/Child/Parent"
+
+  - name: "Value lambda section - trailing alias with custom delimiters"
+    desc: "Aliases follow all arguments; colons in quoted arguments are literal text."
+    lambdas: {value: value-arg}
+    template: '{{=<% %>=}}<%#value "label:inside" 42 : result %><%result%><%/value%>'
+    expected: "label:inside"
 
   - name: "Value lambda section - empty string is truthy"
     desc: "An empty string retains ordinary Whiskers truthiness."
